@@ -8,7 +8,10 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.world.gen.blockpredicate.BlockPredicate;
 import net.minecraft.world.gen.feature.*;
+import net.minecraft.world.gen.placementmodifier.BlockFilterPlacementModifier;
+import net.minecraft.world.gen.treedecorator.AttachedToLogsTreeDecorator;
 import net.minecraft.world.gen.feature.size.TwoLayersFeatureSize;
 import net.minecraft.world.gen.foliage.MegaPineFoliagePlacer;
 import net.minecraft.world.gen.foliage.SpruceFoliagePlacer;
@@ -17,6 +20,8 @@ import net.minecraft.world.gen.trunk.DarkOakTrunkPlacer;
 import net.minecraft.world.gen.trunk.StraightTrunkPlacer;
 import net.saturn.murdermysteryfabric.Murdermysteryfabric;
 import net.saturn.murdermysteryfabric.block.ModBlocks;
+
+import java.util.List;
 
 public class ModConfiguredFeatures {
 
@@ -116,7 +121,8 @@ public class ModConfiguredFeatures {
                                 Feature.SIMPLE_BLOCK,
                                 new SimpleBlockFeatureConfig(
                                         BlockStateProvider.of(Blocks.SHORT_GRASS)
-                                )
+                                ),
+                                BlockFilterPlacementModifier.of(BlockPredicate.IS_AIR)
                         )
                 )
         );
@@ -130,7 +136,8 @@ public class ModConfiguredFeatures {
                         PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK,
                                 new SimpleBlockFeatureConfig(
                                         BlockStateProvider.of(Blocks.FERN)
-                                ))
+                                ),
+                                BlockFilterPlacementModifier.of(BlockPredicate.IS_AIR))
                 )
         );
 
@@ -142,7 +149,8 @@ public class ModConfiguredFeatures {
                                 Feature.SIMPLE_BLOCK,
                                 new SimpleBlockFeatureConfig(
                                         BlockStateProvider.of(Blocks.BROWN_MUSHROOM)
-                                )
+                                ),
+                                BlockFilterPlacementModifier.of(BlockPredicate.IS_AIR)
                         )
                 )
         );
@@ -154,26 +162,23 @@ public class ModConfiguredFeatures {
                                 Feature.SIMPLE_BLOCK,
                                 new SimpleBlockFeatureConfig(
                                         BlockStateProvider.of(Blocks.RED_MUSHROOM)
-                                )
+                                ),
+                                BlockFilterPlacementModifier.of(BlockPredicate.IS_AIR)
                         )
                 )
         );
 
-        // FALLEN LOG
-        register(context, FALLEN_LOG_KEY, Feature.RANDOM_PATCH,
-                new RandomPatchFeatureConfig(
-                        4, 1, 0,
-                        PlacedFeatures.createEntry(
-                                Feature.SIMPLE_BLOCK,
-                                new SimpleBlockFeatureConfig(
-                                        BlockStateProvider.of(
-                                                ModBlocks.REDWOOD_LOG.getDefaultState()
-                                                        .with(net.minecraft.state.property.Properties.AXIS,
-                                                                Direction.Axis.Z)
-                                        )
-                                )
-                        )
+        // FALLEN LOG: a stump plus a lying trunk, with a few mushrooms on top
+        register(context, FALLEN_LOG_KEY, Feature.FALLEN_TREE,
+                new FallenTreeFeatureConfig.Builder(
+                        BlockStateProvider.of(ModBlocks.REDWOOD_LOG),
+                        UniformIntProvider.create(6, 12)
                 )
+                        .logDecorators(List.of(new AttachedToLogsTreeDecorator(
+                                0.1F,
+                                BlockStateProvider.of(Blocks.BROWN_MUSHROOM),
+                                List.of(Direction.UP))))
+                        .build()
         );
 
         // ROCKS

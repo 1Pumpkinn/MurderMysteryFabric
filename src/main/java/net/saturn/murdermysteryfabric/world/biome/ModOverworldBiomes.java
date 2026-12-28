@@ -1,6 +1,7 @@
 package net.saturn.murdermysteryfabric.world.biome;
 
 import net.minecraft.registry.RegistryEntryLookup;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.*;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.ConfiguredCarver;
@@ -29,23 +30,23 @@ public class ModOverworldBiomes {
         DefaultBiomeFeatures.addSprings(gen);
 
         gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
-                ModPlacedFeatures.FOREST_FLOOR_VEGETATION_PLACED_KEY);
-        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
-                ModPlacedFeatures.LARGE_FERNS_PLACED_KEY);
-        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
-                ModPlacedFeatures.BROWN_MUSHROOMS_PLACED_KEY);
-        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
-                ModPlacedFeatures.RED_MUSHROOMS_PLACED_KEY);
-        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
-                ModPlacedFeatures.FALLEN_LOG_PLACED_KEY);
-        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
                 ModPlacedFeatures.FOREST_ROCKS_PLACED_KEY);
+        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
+                ModPlacedFeatures.GIANT_SEQUOIA_PLACED_KEY);
         gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
                 ModPlacedFeatures.SMALL_REDWOOD_PLACED_KEY);
         gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
                 ModPlacedFeatures.MEDIUM_REDWOOD_PLACED_KEY);
         gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
-                ModPlacedFeatures.GIANT_SEQUOIA_PLACED_KEY);
+                ModPlacedFeatures.FALLEN_LOG_PLACED_KEY);
+        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
+                ModPlacedFeatures.LARGE_FERNS_PLACED_KEY);
+        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
+                ModPlacedFeatures.FOREST_FLOOR_VEGETATION_PLACED_KEY);
+        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
+                ModPlacedFeatures.BROWN_MUSHROOMS_PLACED_KEY);
+        gen.feature(GenerationStep.Feature.VEGETAL_DECORATION,
+                ModPlacedFeatures.RED_MUSHROOMS_PLACED_KEY);
 
         BiomeEffects effects = new BiomeEffects.Builder()
                 .waterColor(0x3B6CD1)
@@ -58,6 +59,7 @@ public class ModOverworldBiomes {
                 .temperature(0.6F)
                 .downfall(0.9F)
                 .effects(effects)
+                .setEnvironmentAttribute(EnvironmentAttributes.SKY_COLOR_VISUAL, 0x7DA3FF)
                 .spawnSettings(spawnBuilder.build())
                 .generationSettings(gen.build())
                 .build();

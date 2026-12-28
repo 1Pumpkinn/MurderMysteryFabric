@@ -3,98 +3,55 @@ package net.saturn.murdermysteryfabric.mixin.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.SimpleOption;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.saturn.murdermysteryfabric.game.GameManager;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.util.math.MathHelper;
+import net.saturn.murdermysteryfabric.client.NightDarkness;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-import java.lang.reflect.Field;
-
+/**
+ * Adjusts the values sent to the lightmap shader. The floats are written in the
+ * order of the LightmapInfo block in lightmap.fsh:
+ * 0 ambient, 1 sky, 2 block, 3 night vision, 4 darkness, 5 darken world, 6 gamma.
+ */
 @Environment(EnvType.CLIENT)
 @Mixin(LightmapTextureManager.class)
 public class CustomLightmapMixin {
 
-    // 0.0 = no brightness boost whatsoever — combined with midnight this is
-    // pitch black. Raise toward 1.0 if you want torches to glow more.
-    private static final double GAME_GAMMA = 0.0;
-
-    @Unique private double murdermysteryfabric$savedGamma = Double.NaN;
-    @Unique private static Field murdermysteryfabric$gammaField = null;
-    @Unique private static Field murdermysteryfabric$valueField = null;
-
-    @Inject(method = "update", at = @At("HEAD"))
-    private void darkGammaHead(float tickProgress, CallbackInfo ci) {
-        if (!GameManager.getInstance().isGameRunning()) {
-            if (!Double.isNaN(murdermysteryfabric$savedGamma)) {
-                murdermysteryfabric$write(murdermysteryfabric$savedGamma);
-                murdermysteryfabric$savedGamma = Double.NaN;
-            }
-            return;
-        }
-        double current = murdermysteryfabric$read();
-        if (Double.isNaN(current)) return;
-        if (Double.isNaN(murdermysteryfabric$savedGamma)) {
-            murdermysteryfabric$savedGamma = current;
-        }
-        murdermysteryfabric$write(GAME_GAMMA);
+    @ModifyArg(method = "update", index = 0, at = @At(value = "INVOKE", ordinal = 1, remap = false,
+            target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;"))
+    private float murdermysteryfabric$skyFactor(float value) {
+        float night = NightDarkness.factor(MinecraftClient.getInstance().world);
+        return value * MathHelper.lerp(night, 1.0F, NightDarkness.SKY_LIGHT_AT_MIDNIGHT);
     }
 
-    @Inject(method = "update", at = @At("TAIL"))
-    private void restoreGammaTail(float tickProgress, CallbackInfo ci) {
-        if (!GameManager.getInstance().isGameRunning()) return;
-        if (Double.isNaN(murdermysteryfabric$savedGamma)) return;
-        murdermysteryfabric$write(murdermysteryfabric$savedGamma);
+    @ModifyArg(method = "update", index = 0, at = @At(value = "INVOKE", ordinal = 2, remap = false,
+            target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;"))
+    private float murdermysteryfabric$blockFactor(float value) {
+        float night = NightDarkness.factor(MinecraftClient.getInstance().world);
+        return value * MathHelper.lerp(night, 1.0F, NightDarkness.TORCH_BOOST);
+    }
+
+    @ModifyArg(method = "update", index = 0, at = @At(value = "INVOKE", ordinal = 4, remap = false,
+            target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;"))
+    private float murdermysteryfabric$darkness(float value) {
+        float night = NightDarkness.factor(MinecraftClient.getInstance().world);
+        return murdermysteryfabric$hasNightVision() ? value : value + night * NightDarkness.BLACK_CRUSH;
+    }
+
+    @ModifyArg(method = "update", index = 0, at = @At(value = "INVOKE", ordinal = 6, remap = false,
+            target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;"))
+    private float murdermysteryfabric$gamma(float value) {
+        float night = NightDarkness.factor(MinecraftClient.getInstance().world);
+        return murdermysteryfabric$hasNightVision() ? value : value * (1.0F - night);
     }
 
     @Unique
-    private static double murdermysteryfabric$read() {
-        try {
-            SimpleOption<Double> opt = murdermysteryfabric$option();
-            if (opt == null) return Double.NaN;
-            Double v = opt.getValue();
-            return v == null ? Double.NaN : v;
-        } catch (Exception e) { return Double.NaN; }
-    }
-
-    @Unique
-    private static void murdermysteryfabric$write(double value) {
-        try {
-            SimpleOption<Double> opt = murdermysteryfabric$option();
-            if (opt == null) return;
-            if (murdermysteryfabric$valueField == null) {
-                for (Field f : SimpleOption.class.getDeclaredFields()) {
-                    if (f.getType() == Object.class || f.getName().equals("value")) {
-                        f.setAccessible(true);
-                        // confirm it holds a Double
-                        Object current = f.get(opt);
-                        if (current instanceof Double) {
-                            murdermysteryfabric$valueField = f;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (murdermysteryfabric$valueField != null) {
-                murdermysteryfabric$valueField.set(opt, value);
-            }
-        } catch (Exception ignored) {}
-    }
-
-    @Unique
-    private static SimpleOption<Double> murdermysteryfabric$option() {
-        try {
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client == null || client.options == null) return null;
-            if (murdermysteryfabric$gammaField == null) {
-                murdermysteryfabric$gammaField = client.options.getClass().getDeclaredField("gamma");
-                murdermysteryfabric$gammaField.setAccessible(true);
-            }
-            //noinspection unchecked
-            return (SimpleOption<Double>) murdermysteryfabric$gammaField.get(client.options);
-        } catch (Exception e) { return null; }
+    private static boolean murdermysteryfabric$hasNightVision() {
+        var player = MinecraftClient.getInstance().player;
+        return player != null && player.hasStatusEffect(StatusEffects.NIGHT_VISION);
     }
 }

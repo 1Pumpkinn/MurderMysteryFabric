@@ -54,7 +54,7 @@ public class ModPlacedFeatures {
                 List.of(
                         RarityFilterPlacementModifier.of(8),
                         SquarePlacementModifier.of(),
-                        HeightmapPlacementModifier.of(Heightmap.Type.WORLD_SURFACE_WG),
+                        HeightmapPlacementModifier.of(Heightmap.Type.OCEAN_FLOOR_WG),
                         SurfaceWaterDepthFilterPlacementModifier.of(0),
                         BlockFilterPlacementModifier.of(
                                 BlockPredicate.wouldSurvive(
@@ -66,7 +66,7 @@ public class ModPlacedFeatures {
         register(context, FOREST_FLOOR_VEGETATION_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.FOREST_FLOOR_VEGETATION_KEY),
                 List.of(
-                        CountPlacementModifier.of(2),
+                        CountPlacementModifier.of(5),
                         SquarePlacementModifier.of(),
                         HeightmapPlacementModifier.of(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES),
                         BiomePlacementModifier.of()
@@ -75,7 +75,7 @@ public class ModPlacedFeatures {
         register(context, LARGE_FERNS_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.LARGE_FERNS_KEY),
                 List.of(
-                        CountPlacementModifier.of(2),
+                        CountPlacementModifier.of(4),
                         SquarePlacementModifier.of(),
                         HeightmapPlacementModifier.of(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES),
                         BiomePlacementModifier.of()
@@ -114,7 +114,7 @@ public class ModPlacedFeatures {
                 List.of(
                         RarityFilterPlacementModifier.of(6),
                         SquarePlacementModifier.of(),
-                        HeightmapPlacementModifier.of(Heightmap.Type.MOTION_BLOCKING),
+                        HeightmapPlacementModifier.of(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES),
                         SurfaceWaterDepthFilterPlacementModifier.of(0),
                         BiomePlacementModifier.of()
                 ));
@@ -124,7 +124,7 @@ public class ModPlacedFeatures {
         return List.of(
                 CountPlacementModifier.of(count),
                 SquarePlacementModifier.of(),
-                HeightmapPlacementModifier.of(Heightmap.Type.WORLD_SURFACE_WG),
+                HeightmapPlacementModifier.of(Heightmap.Type.OCEAN_FLOOR_WG),
                 SurfaceWaterDepthFilterPlacementModifier.of(0),
                 BlockFilterPlacementModifier.of(
                         BlockPredicate.wouldSurvive(

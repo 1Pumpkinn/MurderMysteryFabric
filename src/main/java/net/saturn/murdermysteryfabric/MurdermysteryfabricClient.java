@@ -1,6 +1,8 @@
 package net.saturn.murdermysteryfabric;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.saturn.murdermysteryfabric.client.HeldLights;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandler;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
@@ -21,6 +23,8 @@ public class MurdermysteryfabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+
+        ClientTickEvents.END_CLIENT_TICK.register(HeldLights::tick);
 
         BlockRenderLayerMap.putBlock(ModBlocks.REDWOOD_SAPLING, BlockRenderLayer.CUTOUT);
         BlockRenderLayerMap.putBlock(ModBlocks.REDWOOD_LEAVES, BlockRenderLayer.CUTOUT);

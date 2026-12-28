@@ -14,7 +14,11 @@
     "HideNametagMixin",
     "client.CameraAccessor",
     "client.BreathingCameraMixin",
-    "client.CustomLightmapMixin"
+    "client.CustomLightmapMixin",
+    "client.NightSkyMixin",
+    "client.NightFogMixin",
+    "client.HeldLightWorldMixin",
+    "client.HeldLightEntityMixin"
 
   ],
   "injectors": {"defaultRequire": 1 },

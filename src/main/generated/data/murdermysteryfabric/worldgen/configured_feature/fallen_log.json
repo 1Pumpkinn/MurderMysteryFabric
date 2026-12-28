@@ -1,33 +1,35 @@
 {
-  "type": "minecraft:random_patch",
+  "type": "minecraft:fallen_tree",
   "config": {
-    "feature": {
-      "feature": {
-        "type": "minecraft:simple_block",
-        "config": {
-          "to_place": {
-            "type": "minecraft:simple_state_provider",
-            "state": {
-              "Name": "murdermysteryfabric:redwood_log",
-              "Properties": {
-                "axis": "z"
-              }
-            }
+    "log_decorators": [
+      {
+        "type": "minecraft:attached_to_logs",
+        "probability": 0.1,
+        "directions": [
+          "up"
+        ],
+        "block_provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "minecraft:brown_mushroom"
           }
         }
-      },
-      "placement": [
-        {
-          "type": "minecraft:block_predicate_filter",
-          "predicate": {
-            "type": "minecraft:matching_blocks",
-            "blocks": "minecraft:air"
-          }
-        }
-      ]
+      }
+    ],
+    "log_length": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 6,
+      "max_inclusive": 12
     },
-    "tries": 4,
-    "xz_spread": 1,
-    "y_spread": 0
+    "stump_decorators": [],
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "murdermysteryfabric:redwood_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
   }
 }

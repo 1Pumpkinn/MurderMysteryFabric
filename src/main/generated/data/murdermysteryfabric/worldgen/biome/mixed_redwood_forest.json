@@ -63,15 +63,15 @@
     ],
     [
       "minecraft:glow_lichen",
-      "murdermysteryfabric:forest_floor_vegetation_placed",
-      "murdermysteryfabric:large_ferns_placed",
-      "murdermysteryfabric:brown_mushrooms_placed",
-      "murdermysteryfabric:red_mushrooms_placed",
-      "murdermysteryfabric:fallen_log_placed",
       "murdermysteryfabric:forest_rocks_placed",
+      "murdermysteryfabric:giant_sequoia_placed",
       "murdermysteryfabric:small_redwood_placed",
       "murdermysteryfabric:medium_redwood_placed",
-      "murdermysteryfabric:giant_sequoia_placed"
+      "murdermysteryfabric:fallen_log_placed",
+      "murdermysteryfabric:large_ferns_placed",
+      "murdermysteryfabric:forest_floor_vegetation_placed",
+      "murdermysteryfabric:brown_mushrooms_placed",
+      "murdermysteryfabric:red_mushrooms_placed"
     ]
   ],
   "has_precipitation": true,
@@ -111,5 +111,8 @@
     "water_ambient": [],
     "water_creature": []
   },
-  "temperature": 0.6
+  "temperature": 0.6,
+  "attributes": {
+    "minecraft:visual/sky_color": "#7da3ff"
+  }
 }
